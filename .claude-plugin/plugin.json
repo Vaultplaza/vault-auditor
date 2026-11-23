@@ -1,0 +1,12 @@
+{
+  "name": "vault-auditor",
+  "displayName": "Vault Auditor",
+  "version": "1.0.0",
+  "description": "Audit and score your local vault for an AI agent, and bin the safe clutter. Works with Obsidian.",
+  "author": {
+    "name": "Vault Plaza"
+  },
+  "homepage": "https://github.com/Vaultplaza/vault-auditor",
+  "license": "PolyForm-Shield-1.0.0",
+  "skills": ["./"]
+}

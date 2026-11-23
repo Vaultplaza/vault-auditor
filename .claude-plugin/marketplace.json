@@ -1,0 +1,15 @@
+{
+  "name": "vault-auditor",
+  "description": "Vault Plaza: Vault Auditor, free. Works with Obsidian.",
+  "owner": {
+    "name": "Vault Plaza"
+  },
+  "plugins": [
+    {
+      "name": "vault-auditor",
+      "version": "1.0.0",
+      "source": "./",
+      "description": "Audit and score your local vault for an AI agent, and bin the safe clutter. Works with Obsidian."
+    }
+  ]
+}
