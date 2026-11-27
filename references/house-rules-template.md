@@ -25,7 +25,7 @@ holds what the agent cannot work out from the vault itself. Delete any section t
 - Orphans that are on purpose: <templates, inbox>
 
 ## Logs and rituals
-- Solutions log: <path, so the scan recognises it>
+- Knowledge base: <path, so the scan recognises it>
 - Daily notes: <folder, file name, how to log a run if the owner wants it logged>
 
 ## Approvals

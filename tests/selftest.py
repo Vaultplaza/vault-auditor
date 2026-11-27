@@ -58,9 +58,17 @@ with tempfile.TemporaryDirectory() as tmp:
     assert w["Hook scripts exist on disk"]["status"] == "fail" and "gone hook.py" in w["Hook scripts exist on disk"]["detail"], w
     assert w["Hook tests"]["status"] == "fail" and "test_fail.py" in w["Hook tests"]["detail"] \
         and "test_pass.py" not in w["Hook tests"]["detail"], w["Hook tests"]
-    od = w["On-demand packs (skills-on-demand)"]
-    assert od["status"] == "warn" and "not in index: beta" in od["detail"] and "no folder: ghost" in od["detail"] \
-        and "no keys: ghost" in od["detail"], od
+    # on-demand is a Vault Architect feature: the free audit never checks it, even with a parked-skills folder present
+    assert not any("on-demand" in c.lower() for c in w), list(w)
+    assert "Knowledge Base" in w and "Solutions log" not in w, list(w)
+    # the product link carries the scores and missing items after the #, never a note name
+    import re as _re
+    html_text = next(out.glob("report-*.html")).read_text(encoding="utf-8")
+    link = _re.search(r'<a href="(https://vaultplaza\.com/product\.html#[^"]+)">Your next step</a>', html_text)
+    assert link and _re.fullmatch(r"https://vaultplaza\.com/product\.html#s=\d+&amp;t=\d+&amp;c=\d+&amp;n=\d+"
+                                  r"(&amp;miss=[a-z,]+)?", link.group(1)), link
+    assert "Home" not in link.group(1) and "Projects" not in link.group(1)
+    assert "Your next step: https://vaultplaza.com/product.html#s=" in txt
     assert [m["path"] for m in iss["missing_script_paths"]] == ["~/my tools/gone.py"], iss["missing_script_paths"]
     assert {b["to"] for b in iss["broken_links"]} == {"Ghost", "Gone"}, iss["broken_links"]
     assert "Projects/Empty.md" in iss["empty_notes"] and "Projects/Linked empty.md" in iss["empty_notes"]

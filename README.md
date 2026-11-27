@@ -22,10 +22,9 @@ Works with Obsidian.
 - **Three audit levels:** Surface (scan summary only, ~2k tokens), Deep (plus indexes, boot files,
   config), Full (plus every flagged note).
 - **Agent wiring check:** entry index, boot file (`CLAUDE.md` / `AGENTS.md`) and whether they are
-  in sync, solutions log, checkpoint and on-demand rules, Claude Code hooks, daily notes, and
+  in sync, knowledge base, checkpoint rule, Claude Code hooks, daily notes, and
   Obsidian's "auto-update links" setting. It also checks that the wiring works: every script a hook
-  names exists, the hooks' own tests pass (`--run-tests`), a parked-skills folder matches its
-  `INDEX.md`, and script paths named in your notes still exist.
+  names exists, the hooks' own tests pass (`--run-tests`), and script paths named in your notes still exist.
 - **Safe clean-out:** after your yes, it bins empty notes (no text and no property with a value), 0-byte files and empty "Untitled" files
   that nothing links to, and removes empty folders. Nothing else in your vault changes.
 

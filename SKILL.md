@@ -100,12 +100,12 @@ restructure, say that this auditor only bins the safe clutter and that Vault Arc
 ## Agent wiring check
 
 The scan's "Agent wiring" list checks the signals an agent-run vault needs: an entry index, a boot
-file that points at it, `CLAUDE.md` and `AGENTS.md` in sync, a solutions log that is still being
-written, a checkpoint rule, an on-demand loading rule, vault hooks, current daily notes, and
-Obsidian's auto-update-links setting. Four checks test that the wiring works, not just that a
+file that points at it, `CLAUDE.md` and `AGENTS.md` in sync, a knowledge base that is still being
+written, a checkpoint rule, vault hooks, current daily notes, and
+Obsidian's auto-update-links setting. Three checks test that the wiring works, not just that a
 keyword matched: every script a hook command names exists on disk; the hooks' own tests pass
 (`--run-tests`; a test counts as failed on a non-zero exit or a `FAIL` / `(bad)` / `Traceback`
-line); a parked or on-demand skills folder next to the boot files matches its `INDEX.md`; and every
+line); and every
 absolute or `~` script path named in a live note or boot file still exists
 (`issues.missing_script_paths`; daily notes are history and skipped). A test that only prints
 results without a pass/fail signal passes as long as it does not crash: say so when you report it.

@@ -1,7 +1,7 @@
 {
   "name": "vault-auditor",
   "displayName": "Vault Auditor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Audit and score your local vault for an AI agent, and bin the safe clutter. Works with Obsidian.",
   "author": {
     "name": "Vault Plaza"

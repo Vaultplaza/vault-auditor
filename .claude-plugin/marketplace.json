@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "vault-auditor",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "./",
       "description": "Audit and score your local vault for an AI agent, and bin the safe clutter. Works with Obsidian."
     }

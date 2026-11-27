@@ -36,7 +36,6 @@ PATH_BARE = re.compile(PATH_ROOT + r"[^\s`\"'<>|*?(),;]+?" + SCRIPT_EXT)
 PATH_SPACED = re.compile(PATH_ROOT + r"(?:(?!\s(?:[A-Za-z]:|~[\\/]))[^`\"'<>|*?\n])*?" + SCRIPT_EXT)
 QUOTED = re.compile(r"`([^`\n]+)`|\"([^\"\n]+)\"")
 TEST_FAIL = re.compile(r"^FAIL\b|\(bad\)|^Traceback", re.M)
-ONDEMAND_DIR = re.compile(r"on[-_ ]?demand|parked", re.I)
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I leaves this folder off the path
 from vault_apply import ARCHIVE, empty_note, fold
 
@@ -377,16 +376,15 @@ def main():
     if "CLAUDE.md" in names and "AGENTS.md" in names:
         r = difflib.SequenceMatcher(None, read(names["CLAUDE.md"]).splitlines(), read(names["AGENTS.md"]).splitlines()).ratio()
         W("CLAUDE.md and AGENTS.md in sync", "ok" if r >= 0.85 else "warn", f"line similarity {r:.0%}")
-    sol = [p for p in notes if re.search(r"solution", p.stem, re.I) and not info[p]["archive"]] + \
-          [d for d in dirs if re.search(r"^solutions?$", d.name, re.I)]
+    sol = [p for p in notes if re.search(r"solution|knowledge", p.stem, re.I) and not info[p]["archive"]] + \
+          [d for d in dirs if re.search(r"^(solutions?|knowledge( base)?)$", d.name, re.I)]
     sol.sort(key=lambda s: len(s.name))
     if sol:
         age = (now - dt.datetime.fromtimestamp(max(s.stat().st_mtime for s in sol))).days
-        W("Solutions log", "ok" if age <= 30 else "warn", f"{', '.join(rel(s) for s in sol[:3])}; last change {age} d ago")
+        W("Knowledge Base", "ok" if age <= 30 else "warn", f"{', '.join(rel(s) for s in sol[:3])}; last change {age} d ago")
     else:
-        W("Solutions log", "warn", "none found")
+        W("Knowledge Base", "warn", "none found")
     W("Checkpoint rule in boot/entry", "ok" if re.search(r"checkpoint", boot_text, re.I) else "warn", "")
-    W("On-demand loading rule in boot/entry", "ok" if re.search(r"on[- ]demand", boot_text, re.I) else "warn", "")
     hooks, hook_scripts, hook_missing = [], [], []
     for s in [Path.home() / ".claude" / "settings.json"] + [d / ".claude" / n for d in agent_dirs
                                                          for n in ("settings.json", "settings.local.json")]:
@@ -432,27 +430,6 @@ def main():
                 failed.append(f"{t.name} (timeout)")
         W("Hook tests", "fail" if failed else "ok",
           f"failed: {', '.join(failed)}" if failed else f"{len(tests)} passed (exit 0, no FAIL lines)")
-
-    # parked / on-demand skill packs: folders and index must match
-    for od in sorted({c for d in agent_dirs if d.is_dir() for c in d.iterdir() if c.is_dir() and ONDEMAND_DIR.search(c.name)}):
-        idx = next((od / n for n in ("INDEX.md", "index.md", "README.md") if (od / n).is_file()), None)
-        packs = {c.name.lower() for c in od.iterdir() if c.is_dir() and not c.name.startswith(".")}
-        if not idx:
-            W(f"On-demand packs ({od.name})", "warn", f"{len(packs)} packs, no INDEX.md")
-            continue
-        rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in read(idx).splitlines()
-                if l.lstrip().startswith("|") and not re.match(r"^\s*\|[\s:|-]+\|?\s*$", l)]
-        head = [c.lower() for c in rows[0]] if rows else []
-        rows = rows[1:]
-        listed = {re.sub(r"[`*\[\]]", "", r[0]).split("|")[0].strip().lower() for r in rows if r and r[0]}
-        unlisted, ghosts = sorted(packs - listed), sorted(listed - packs)
-        kcol = head.index("keys") if "keys" in head else None
-        nokeys = [r[0] for r in rows if kcol is not None and (len(r) <= kcol or not r[kcol])]
-        detail = [f"{len(packs)} packs, {len(listed)} listed"]
-        detail += [f"not in index: {', '.join(unlisted)}"] if unlisted else []
-        detail += [f"listed, no folder: {', '.join(ghosts)}"] if ghosts else []
-        detail += [f"no keys: {', '.join(nokeys)}"] if nokeys else []
-        W(f"On-demand packs ({od.name})", "warn" if unlisted or ghosts else "ok", "; ".join(detail))
 
     # script paths named in live notes and boot files must still exist
     missing_scripts, n_paths = [], 0
@@ -535,6 +512,22 @@ def main():
     print(render_md(data, args.top, args.compare, jpath, hpath))
 
 
+NEXT_URL = "https://vaultplaza.com/product.html"
+MISS_KEYS = {"Entry index note": "entry", "Boot file (CLAUDE.md / AGENTS.md)": "boot",
+             "Boot file points at the entry index": "bootlink", "Knowledge Base": "kb",
+             "Checkpoint rule in boot/entry": "checkpoint"}
+
+
+def next_step_url(d):
+    """Product page link: the four scores and the missing wiring items go after the # (a browser never sends that
+    part to a server), never a note name or path."""
+    s = d["scores"]
+    miss = [MISS_KEYS[w["check"]] for w in d["wiring"] if w["check"] in MISS_KEYS and w["status"] != "ok"]
+    frag = "&".join(f"{k}={round(s[n])}" for k, n in (("s", "health"), ("t", "token_efficiency"),
+                                                    ("c", "cleanliness"), ("n", "structure")))
+    return f"{NEXT_URL}#{frag}" + (f"&miss={','.join(miss)}" if miss else "")
+
+
 def render_md(d, top, compare, jpath, hpath):
     c, s, g, e, iss = d["counts"], d["scores"], d["grades"], d["estimate"], d["issues"]
     L = [f"# Vault scan: {d['vault']}  ({d['scanned']})",
@@ -579,7 +572,7 @@ def render_md(d, top, compare, jpath, hpath):
           f"{b['sync_core_plugin_enabled']}, File recovery: {b['file_recovery_enabled']}, trash option: {b['trash_option']}",
           "", "## Token estimate", f"_{e['assumptions']}_",
           "- Audit: " + ", ".join(f"{k} ~{v:,}" for k, v in e["audit"].items()),
-          "", f"Full data: {jpath}" + (f"\nDashboard: {hpath}" if hpath else "")]
+          "", f"Your next step: {next_step_url(d)}", f"Full data: {jpath}" + (f"\nDashboard: {hpath}" if hpath else "")]
     return "\n".join(L)
 
 
@@ -642,7 +635,7 @@ main{{max-width:1080px;margin:0 auto;padding:24px 16px 48px}}h1{{font-size:22px;
 table{{width:100%;border-collapse:collapse;font-size:13px}}td,th{{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}}
 td.no{{color:var(--bad)}}td.ok{{color:var(--good)}}.scroll{{overflow-x:auto}}ul{{list-style:none;padding:0;margin:0}}
 li{{padding:4px 0;font-size:13px;border-bottom:1px solid var(--line)}}li b{{display:inline-block;width:40px;text-transform:uppercase;font-size:11px}}
-li.ok b{{color:var(--good)}}li.warn b{{color:var(--mid)}}li.fail b{{color:var(--bad)}}li.info b{{color:var(--muted)}}
+.next{{margin:16px 0 0;font-weight:600}}.next a{{color:var(--bar)}}li.ok b{{color:var(--good)}}li.warn b{{color:var(--mid)}}li.fail b{{color:var(--bad)}}li.info b{{color:var(--muted)}}
 </style></head><body><main>
 <h1>Vault Health Report</h1><p class="sub">{esc(d['vault'])} &middot; {esc(d['scanned'])} &middot; {c['notes']} notes, {c['links']} links,
 ~{c['vault_tokens']:,} tokens, boot cost ~{c['boot_tokens']:,} tokens per session</p>
@@ -653,6 +646,7 @@ li.ok b{{color:var(--good)}}li.warn b{{color:var(--mid)}}li.fail b{{color:var(--
 <section class="card"><h2>Agent wiring</h2><ul>{wiring}</ul></section>
 <section class="card"><h2>Token estimate</h2><table>{est_rows}</table><p class="sub" style="margin-top:8px">{esc(est['assumptions'])}</p></section>
 </div>
+<p class="next"><a href="{esc(next_step_url(d))}">Your next step</a></p>
 <section class="card" style="margin-top:16px"><h2>Folders</h2><div class="scroll"><table><tr><th>Folder</th><th>Notes</th><th>Depth</th><th>Index / MOC</th></tr>{folders}</table></div></section>
 </main></body></html>"""
 
