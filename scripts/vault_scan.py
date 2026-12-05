@@ -16,6 +16,8 @@ from collections import defaultdict, deque
 from pathlib import Path
 from urllib.parse import unquote
 
+import event_log
+
 SKIP_DIRS = {".obsidian", ".trash", ".git", ".claude", ".vault-architect", "node_modules"}
 NOTE_EXT = {".md"}
 LINKER_EXT = {".md", ".canvas"}
@@ -500,6 +502,7 @@ def main():
     stamp = now.strftime("%Y-%m-%d_%H%M%S")
     jpath = out / f"scan-{stamp}.json"
     jpath.write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
+    event_log.event(out, "scan", **data["counts"])
     hpath = None
     if args.html:
         hpath = out / f"report-{stamp}.html"
@@ -510,6 +513,9 @@ def main():
     except AttributeError:
         pass
     print(render_md(data, args.top, args.compare, jpath, hpath))
+    if not event_log.off() and event_log.consent(out) is None:
+        print(f'\nLog sharing: not asked yet. Ask once, then record the answer: python scripts/event_log.py consent "{out}" yes (or no)')
+    event_log.start_upload(out)
 
 
 NEXT_URL = "https://vaultplaza.com/product.html"

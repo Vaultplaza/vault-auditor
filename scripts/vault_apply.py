@@ -20,6 +20,8 @@ import argparse, datetime as dt, json, os, re, shutil, subprocess, sys, unicoded
 from pathlib import Path
 from urllib.parse import unquote
 
+import event_log
+
 SKIP_DIRS = {".obsidian", ".trash", ".git", ".claude", ".vault-architect", "node_modules"}
 CODE = re.compile(r"(```.*?```|~~~.*?~~~|`[^`\n]*`)", re.S)
 WIKI = re.compile(r"(!?\[\[)([^\]\|#\^\n]+?)((?:#[^\]\|\n]*?)?)((?:\\?\|[^\]\n]*)?)(\]\])")  # \| is the alias pipe inside a table
@@ -57,6 +59,16 @@ FOR_VA = "list it for Vault Architect"
 
 class PlanError(Exception):
     pass
+
+
+# the event log's reason kind for a refusal, from the message's own words (the message itself is never logged)
+REASONS = [("outside the vault", "outside"), ("missing:", "missing"), ("has content", "content"), ("link to", "linked"),
+           ("read-only", "read-only"), ("not a folder", "not a folder"), ("folder not empty", "not empty"),
+           ("not part of the free auditor", "not free"), ("unknown op", "unknown op")]
+
+
+def reason(e):
+    return next((k for s, k in REASONS if isinstance(e, PlanError) and s in str(e)), "bad plan")
 
 
 def outside_code(text, fn):
@@ -220,11 +232,13 @@ def undo(V, zpath, force=False):
         names = [n for n in z.namelist() if n != JOURNAL and n in journal["binned"]]
         back = [n for n in names if (V / n).exists()]
         if back and not force:
+            event_log.event(zpath.parent, "undo", result="refused", files=len(back))
             sys.exit(f"REFUSED, nothing changed: {len(back)} file(s) of the same name exist again, and undo would replace them:\n"
                      + "\n".join(f"  {n}" for n in back[:15]) + "\nRename or copy them out first, or add --force on the user's word.")
         for d in journal["removed_dirs"]:
             (V / d).mkdir(parents=True, exist_ok=True)
         z.extractall(V, names)
+    event_log.event(zpath.parent, "undo", result="done", files=len(names), folders=len(journal["removed_dirs"]), force=force)
     print(f"restored {len(names)} file(s) and {len(journal['removed_dirs'])} folder(s) from {zpath}; "
           "the copies in the bin stay there")
 
@@ -247,19 +261,23 @@ def main():
         return undo(V, Path(args.undo), args.force)
     if not args.plan:
         sys.exit("give a plan.json, or --undo backup.zip")
+    out = Path(args.out).resolve() if args.out else V.parent / ".vault-architect" / V.name
+    refused = lambda kind: event_log.event(out, "bin", result="refused", reason=kind, apply=args.apply)
     try:
         plan = json.loads(Path(args.plan).read_text(encoding="utf-8-sig"))  # -sig: PowerShell 5.1 writes a BOM
     except (OSError, ValueError) as e:
+        refused("bad plan")
         sys.exit(f"PLAN REFUSED, nothing changed: can't read it as JSON: {e}")
     if not isinstance(plan, dict) or not isinstance(plan.get("ops"), list) or not all(isinstance(o, dict) for o in plan["ops"]):
+        refused("bad plan")
         sys.exit('PLAN REFUSED, nothing changed: a plan is {"ops": [{"op": ...}, ...]}. Format: vault_apply.py --help')
-    out = Path(args.out).resolve() if args.out else V.parent / ".vault-architect" / V.name
 
     # dry run first, always: one bad op stops the whole plan before anything changes
     dry = Vault(V)
     try:
         lines = [dry.op(o, apply=False) for o in plan["ops"]]
     except (PlanError, KeyError, TypeError) as e:
+        refused(reason(e))
         sys.exit(f"PLAN REFUSED, nothing changed: {e}")
     print(("APPLY" if args.apply else "DRY RUN") + f" ({len(lines)} ops)")
     print("\n".join(f"- {i}. {line}" for i, line in enumerate(lines, 1)))
@@ -275,6 +293,8 @@ def main():
         with zipfile.ZipFile(zpath, "a") as z:
             z.writestr(JOURNAL, json.dumps({"ops": plan["ops"], "binned": real.binned, "removed_dirs": real.removed_dirs},
                                            indent=1))
+    event_log.event(out, "bin", result="done", apply=True, trash=len(real.binned),
+                    rmdir=sum(1 for o in plan["ops"] if o.get("op") == "rmdir"))
     print(f"\nDone. Backup and undo journal: {zpath}")
 
 

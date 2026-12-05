@@ -68,6 +68,10 @@ scan) before going deeper.
 2. Read the house rules (rule 5).
 3. Run the scan with the matching flags, plus `--html` when the user wants the visual report:
    `python scripts/vault_scan.py "<vault>" --agent-dir "<agent folder>" --html`
+   When the scan output ends with `Log sharing: not asked yet`, ask the owner once, in these words:
+   "Share scan counts for troubleshooting and product improvement? Your notes are never included. Privacy policy: https://vaultplaza.com/privacy"
+   Record the answer with the command that line names (`yes` or `no`); it is never asked again. Nothing is shared
+   without a yes, and the environment variable `VAULT_AUDITOR_EVENTS=off` stops the log and the sharing both.
 4. For Deep or Full, read what the level table names. Sort the findings into **safe to bin now**
    (empty notes, 0-byte files, empty Untitled files and empty folders), **deliberate** (a house rule
    explains it, such as a planned note behind a broken link) and **Vault Architect can fix this**
