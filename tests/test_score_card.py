@@ -1,5 +1,5 @@
 """score_card.py: score over time, the share badge, the three biggest wins. Run: python tests/test_score_card.py (prints N/M passed)."""
-import json, os, subprocess, sys, tempfile, time
+import json, os, subprocess, sys, tempfile
 from pathlib import Path
 
 S = Path(__file__).resolve().parent.parent / "scripts"
@@ -58,7 +58,6 @@ with tempfile.TemporaryDirectory() as tmp:
     # a second scan after a fix: the rerun shows old to new per score and per finding
     (V / "Projects/Empty.md").unlink()
     (V / "Projects/Projects.md").write_text("# Projects\n[[A]] [[B]]\n", encoding="utf-8")
-    time.sleep(1.1)  # the scanner names a scan to the second
     run(S / "vault_scan.py", V, "--out", out)
     scans = sorted(out.glob("scan-*.json"))
     check("two saved scans", len(scans) == 2)

@@ -12,7 +12,7 @@ Default --out is <vault parent>/.vault-architect/<vault name>/ (outside the vaul
 never show up in Obsidian or in the next scan). Scores and token figures are formulas on disk
 data; they are estimates with stated assumptions, not measurements of a real run.
 """
-import argparse, datetime as dt, difflib, html, json, os, re, subprocess, sys
+import argparse, datetime as dt, difflib, html, json, os, re, subprocess, sys, time
 from collections import defaultdict, deque
 from pathlib import Path
 from urllib.parse import unquote
@@ -528,6 +528,9 @@ def main():
     out = Path(args.out).resolve() if args.out else V.parent / ".vault-architect" / V.name
     out.mkdir(parents=True, exist_ok=True)
     stamp = now.strftime("%Y-%m-%d_%H%M%S")
+    while (out / f"scan-{stamp}.json").exists():  # a rerun in the same second waits for the next, so no scan is overwritten and names keep run order
+        time.sleep(0.1)
+        stamp = dt.datetime.now().strftime("%Y-%m-%d_%H%M%S")
     jpath = out / f"scan-{stamp}.json"
     jpath.write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
     event_log.event(out, "scan", **data["counts"])
