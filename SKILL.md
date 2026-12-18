@@ -39,6 +39,7 @@ The scripts live in `scripts/` next to this file. Stdlib only; use `python`.
 | `vault_scan.py <vault>` | One pass over every file: links, orphans, empties, sizes, index coverage, reachability, agent wiring, backup evidence, scores, token estimates. Prints a ~1.5k-token summary; full lists go to a timestamped JSON; `--html` adds a dashboard. | ~2k tokens |
 | `vault_apply.py <vault> plan.json` | Bins the approved safe items (`trash`, `rmdir`). Dry run by default; `--apply` executes; `--undo backup.zip` restores them. | ~300 tokens per item |
 | `score_card.py <scan folder or scan.json>` | Logs the audit (one line in `audits.jsonl` next to the scans: scores, finding counts, names of changed notes, never note text), then prints score over time, what changed since the last audit, a one-line share badge linked to the product page and the three biggest wins with the score each reaches. `--json` gives the same as data; `--html` also writes `audit-report.html` and two share cards. | ~600 tokens |
+| `audit_schedule.py on/off/status <vault>` | The weekly audit: a hidden Windows task that runs the scan and the score card on its own (no AI, changes no note). On by default, weekly; `--every daily|monthly` changes it, `off` turns it off. |
 
 Useful scan flags: `--agent-dir <folder with CLAUDE.md/AGENTS.md>`, `--entry <note>`,
 `--exempt <note names>` (house size exemptions), `--max-kb 30`, `--chars-per-token 4`
@@ -73,6 +74,11 @@ scan) before going deeper.
    "Share scan counts for troubleshooting and product improvement? Your notes are never included. Privacy policy: https://vaultplaza.com/privacy"
    Then run `python scripts/score_card.py "<the scan folder the output names>"` (add `--html` when the scan had it,
    and point the user at the `audit-report.html` it names) and add its sections to the report.
+   Then run `python scripts/audit_schedule.py status "<vault>"`. Only when it says `not set up yet`: run
+   `python scripts/audit_schedule.py on "<vault>" -- --agent-dir "<agent folder>"` and, after the report, ask once:
+   "Your vault now gets audited once a week, so you see whether it is getting better or worse without having to
+   remember it. It doesn't use tokens and changes no note. Keep it on (recommended) or turn it off?" First button:
+   Keep it on. Off: `python scripts/audit_schedule.py off "<vault>"` (it is never asked again).
    Record the answer with the command that line names (`yes` or `no`); it is never asked again. Nothing is shared
    without a yes, and the environment variable `VAULT_AUDITOR_EVENTS=off` stops the log and the sharing both.
 4. For Deep or Full, read what the level table names. Sort the findings into **safe to bin now**

@@ -27,6 +27,11 @@ Works with Obsidian.
   names exists, the hooks' own tests pass (`--run-tests`), and script paths named in your notes still exist.
 - **Safe clean-out:** after your yes, it bins empty notes (no text and no property with a value), 0-byte files and empty "Untitled" files
   that nothing links to, and removes empty folders. Nothing else in your vault changes.
+- **Since last time:** every audit is kept on your PC, so the next one shows what got better, what got worse and which notes changed.
+- **Score over time:** your Vault Health and each finding across your audits, plus the notes that have gone quiet and your streak of fixes.
+- **Report and share cards** (`--html`): one page with your scores, findings and favorite notes, plus two cards to post your score and a one-line badge for a README or post. The cards show the score only.
+- **A closing line about your vault:** your biggest problem with your own number and where it is heading. From the fifth audit it adds what helps with the problems that keep coming back.
+- **Weekly audit:** on unless you turn it off. Your score over time fills itself, without using tokens and with no note changed.
 
 Everything else the audit finds, such as broken links, orphans, oversized notes and missing indexes,
 is listed with what it costs you. Vault Architect fixes those: https://vaultplaza.com

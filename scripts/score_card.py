@@ -132,7 +132,9 @@ def record(scan, d, prev, live=True):
     stale, changed, added = note_stats(d, since) if live else (None, [], None)
     w = [x["key"] for x in wins(d)]
     done = sum(1 for k in (prev or {}).get("wins", []) if d["score_parts"].get(k, 0) > prev["parts"].get(k, 0) + 1e-9) if prev else None
-    rec = {"time": d["scanned"], "scan": scan.name, "scores": d["scores"], "parts": d["score_parts"], "findings": counts(d),
+    f = counts(d)
+    rec = {"time": d["scanned"], "scan": scan.name, "scores": d["scores"], "parts": d["score_parts"], "findings": f,
+           "kinds": kind_counts(f),  # the counts as the report names them (Broken links = note and heading links), one number per thing
            "notes": d["counts"]["notes"], "links": d["counts"]["links"], "stale": stale, "changed": changed,
            "added": added, "wins": w, "fixes_done": done,
            "wiring": sorted(x["check"] for x in d.get("wiring", []) if x["status"] != "ok")}

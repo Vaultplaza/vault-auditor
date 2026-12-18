@@ -243,4 +243,10 @@ with tempfile.TemporaryDirectory() as tmp:
     plan.write_text(json.dumps({"ops": [{"op": "trash", "path": "Tagged.md"}]}), encoding="utf-8")
     run(S / "vault_apply.py", V5, plan, "--apply", "--out", out)
     assert (V5 / "Books/Dune.md").exists() and not (V5 / "Tagged.md").exists()
+# The weekly audit question and README line (owner's wording 19-12-2026): doesn't use tokens; keep it on or turn it off, nothing else
+skill = " ".join((S.parent / "SKILL.md").read_text(encoding="utf-8").split())  # line wraps don't count
+assert ("It doesn't use tokens and changes no note. Keep it on (recommended) or turn it off?" in skill
+        and "First button: Keep it on." in skill and "uses no AI" not in skill and "change it to daily" not in skill), "weekly audit question"
+readme = (S.parent / "README.md").read_text(encoding="utf-8")
+assert "without using tokens" in readme and "no AI" not in readme and "and a one-line badge for a README or post" in readme, "README weekly audit and badge lines"
 print("OK")

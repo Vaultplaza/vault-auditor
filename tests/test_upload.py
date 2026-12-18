@@ -109,6 +109,14 @@ with tempfile.TemporaryDirectory() as tmp:
     run(S / "event_log.py", "upload", out, env=dict(ENV, VAULT_AUDITOR_EVENTS="off"))
     check("VAULT_AUDITOR_EVENTS=off: nothing sent even with a yes", wait(n + 1, 3) == n, len(got) - n)
 
+    # the audit log keeps note names, so it never leaves the PC: an upload next to it sends the event lines only
+    run(S / "score_card.py", out)
+    (out / "audits.jsonl").open("a", encoding="utf-8").write(json.dumps({"changed": ["Zebranote-7Q"]}) + "\n")
+    n = len(got)
+    run(S / "event_log.py", "upload", out)
+    wait(n + 1, 3)
+    check("the upload never carries the audit log (no note name from audits.jsonl)", "Zebranote-7Q" not in json.dumps(got[n:]), got[n:])
+
 srv.shutdown()
 print("OK" if not bad else f"{bad} FAILED")
 sys.exit(1 if bad else 0)
