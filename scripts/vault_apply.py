@@ -21,11 +21,13 @@ from pathlib import Path
 from urllib.parse import unquote
 
 import event_log
+import no_window  # noqa: F401: its children (the Recycle Bin's powershell) get no console window
 
 SKIP_DIRS = {".obsidian", ".trash", ".git", ".claude", ".vault-architect", "node_modules"}
 CODE = re.compile(r"(```.*?```|~~~.*?~~~|`[^`\n]*`)", re.S)
-WIKI = re.compile(r"(!?\[\[)([^\]\|#\^\n]+?)((?:#[^\]\|\n]*?)?)((?:\\?\|[^\]\n]*)?)(\]\])")  # \| is the alias pipe inside a table
-MDLINK = re.compile(r"(\[[^\]\n]*\]\()([^)\s]+)(\))")
+# No part may run past a "[" (as Vault Architect since its plan 115): each try stops at the next "[", so a line of [[ or [ stays linear.
+WIKI = re.compile(r"(!?\[\[)([^\[\]\|#\^\n]+?)((?:#[^\[\]\|\n]*?)?)((?:\\?\|[^\[\]\n]*)?)(\]\])")  # \| is the alias pipe inside a table
+MDLINK = re.compile(r"(\[[^\[\]\n]*\]\()([^)\s\[]+)(\))")  # a target holding "[" is no longer read as a link
 FM = re.compile(r"\A﻿?---[ \t]*\r?\n.*?\r?\n---[ \t]*(?:\r?\n|\Z)", re.S)
 NOVALUE = re.compile(r'^(?:""|\'\'|\[\s*\]|\{\s*\}|null|~|\{\{.*\}\}|<%.*%>)?$', re.I)  # what YAML reads as nothing, plus a raw template placeholder
 

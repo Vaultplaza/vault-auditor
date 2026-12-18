@@ -10,6 +10,9 @@ Off, all of it: set the environment variable VAULT_AUDITOR_EVENTS=off. The write
 import json, os, subprocess, sys, time, urllib.request, uuid
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I leaves this folder off the path
+import no_window  # noqa: E402,F401: the upload child gets no console window
+
 KEEP_DAYS = 90
 URL = "https://vaultplaza.com/api/events"
 MAX_LINES, MAX_BYTES = 500, 60 * 1024  # the site takes 500 lines and 64 KB a post; the rest of the 64 KB is the wrapper
