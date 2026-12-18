@@ -38,7 +38,7 @@ The scripts live in `scripts/` next to this file. Stdlib only; use `python`.
 |---|---|---|
 | `vault_scan.py <vault>` | One pass over every file: links, orphans, empties, sizes, index coverage, reachability, agent wiring, backup evidence, scores, token estimates. Prints a ~1.5k-token summary; full lists go to a timestamped JSON; `--html` adds a dashboard. | ~2k tokens |
 | `vault_apply.py <vault> plan.json` | Bins the approved safe items (`trash`, `rmdir`). Dry run by default; `--apply` executes; `--undo backup.zip` restores them. | ~300 tokens per item |
-| `score_card.py <scan folder or scan.json>` | Reads the saved scans only: score over time (old to new per score and per finding), a one-line share badge linked to the product page, the three biggest wins with the score each reaches. `--json` gives the same as data. | ~400 tokens |
+| `score_card.py <scan folder or scan.json>` | Logs the audit (one line in `audits.jsonl` next to the scans: scores, finding counts, names of changed notes, never note text), then prints score over time, what changed since the last audit, a one-line share badge linked to the product page and the three biggest wins with the score each reaches. `--json` gives the same as data; `--html` also writes `audit-report.html` and two share cards. | ~600 tokens |
 
 Useful scan flags: `--agent-dir <folder with CLAUDE.md/AGENTS.md>`, `--entry <note>`,
 `--exempt <note names>` (house size exemptions), `--max-kb 30`, `--chars-per-token 4`
@@ -71,7 +71,8 @@ scan) before going deeper.
    `python scripts/vault_scan.py "<vault>" --agent-dir "<agent folder>" --html`
    When the scan output ends with `Log sharing: not asked yet`, ask the owner once, in these words:
    "Share scan counts for troubleshooting and product improvement? Your notes are never included. Privacy policy: https://vaultplaza.com/privacy"
-   Then run `python scripts/score_card.py "<the scan folder the output names>"` and add its three sections to the report.
+   Then run `python scripts/score_card.py "<the scan folder the output names>"` (add `--html` when the scan had it,
+   and point the user at the `audit-report.html` it names) and add its sections to the report.
    Record the answer with the command that line names (`yes` or `no`); it is never asked again. Nothing is shared
    without a yes, and the environment variable `VAULT_AUDITOR_EVENTS=off` stops the log and the sharing both.
 4. For Deep or Full, read what the level table names. Sort the findings into **safe to bin now**
@@ -89,7 +90,7 @@ scan) before going deeper.
 1. Write `plan.json` with only the approved items (format in the `vault_apply.py` docstring).
 2. Dry run and show the output. An item the script refuses moves to the "Vault Architect can fix
    this" list (rule 4); take it out of the plan and run the dry run again. Then `--apply`.
-3. Re-scan, run `score_card.py` on the scan folder and report the score change in one line; offer its share badge.
+3. Re-scan, run `score_card.py` on the scan folder and report what changed since last time in a few lines; offer its share badge. Pass on its "Next step" block as printed, or in your own words without adding to it: it is written for this vault.
 4. Tell the user what was binned, the backup zip path and the undo command. Folders are removed, not
    binned; undo recreates them. Undo restores binned files from the zip, while the copy in the bin
    stays there.

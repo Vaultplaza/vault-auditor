@@ -76,7 +76,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check("--json gives the same card to restyle", set(card) >= {"history", "findings", "badge", "wins"}
           and card["history"][-1]["health"] == new["scores"]["health"])
     code, one = run(S / "score_card.py", scans[0])
-    check("a first scan has no history yet, says so", code == 0 and "first scan" in one)
+    check("a first scan has no history yet, says so", code == 0 and "First audit" in one)
     code, none = run(S / "score_card.py", Path(tmp) / "nothing")
     check("no scan: a plain refusal, exit 1", code == 1 and "no scan" in none.lower())
 
