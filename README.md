@@ -174,3 +174,8 @@ vault; delete that too if you don't want the history.
 ## License
 
 PolyForm Shield 1.0.0, see `LICENSE`: free to use, change and share, also at work; not for building a product that competes with it.
+
+## More free tools from Vault Plaza
+
+- **[Night Shift](https://github.com/Vaultplaza/night-shift):** Go to sleep. Wake up to finished work.
+- **[Shortcuts](https://github.com/Vaultplaza/shortcuts):** Type two letters. Your agent does the whole job.
