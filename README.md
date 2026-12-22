@@ -6,8 +6,6 @@ so you see how well an AI agent can work from it, and bins the clutter that is s
 It audits first and changes nothing until you approve. Every number in its report (scores, counts,
 token estimates) comes from a script, not from the model's guess.
 
-Works with Obsidian.
-
 ## What it does
 
 - **Vault Health Score (0-100%)** with three sub-scores: Token Efficiency, Cleanliness, and
@@ -23,7 +21,7 @@ Works with Obsidian.
   config), Full (plus every flagged note).
 - **Agent wiring check:** entry index, boot file (`CLAUDE.md` / `AGENTS.md`) and whether they are
   in sync, knowledge base, checkpoint rule, Claude Code hooks, daily notes, and
-  Obsidian's "auto-update links" setting. It also checks that the wiring works: every script a hook
+  the vault's "auto-update links" setting. It also checks that the wiring works: every script a hook
   names exists, the hooks' own tests pass (`--run-tests`), and script paths named in your notes still exist.
 - **Safe clean-out:** after your yes, it bins empty notes (no text and no property with a value), 0-byte files and empty "Untitled" files
   that nothing links to, and removes empty folders. Nothing else in your vault changes.
@@ -91,7 +89,7 @@ It builds a throwaway vault, runs both scripts on it and prints `OK`. Your own v
 
 Ask in plain words; the skill triggers on vault audit requests:
 
-- "Audit my Obsidian vault at C:\Users\me\Documents\MyVault and give me the health score."
+- "Audit my vault at C:\Users\me\Documents\MyVault and give me the health score."
 - "Do a deep audit and show me the dashboard."
 - "Clear out the empty notes and folders in my vault."
 
@@ -112,7 +110,7 @@ python scripts\vault_apply.py C:\Users\me\Documents\MyVault plan.json --apply
 ```
 
 Scan and backup files go to `.vault-architect\<vault name>\` next to the vault (outside it, so they
-never show up in Obsidian), one new file per run. The plan format is in the docstring of
+never show up among your notes), one new file per run. The plan format is in the docstring of
 `scripts\vault_apply.py`. To undo, run `vault_apply.py <vault> --undo <backup zip>`: it puts the
 binned files and removed folders back, and the copies in the bin stay there. Undo refuses when a
 file of the same name exists again; add `--force` only when you want that file replaced.
@@ -149,7 +147,7 @@ measurements.
 - Nothing changes without your approval, and the agent asks about backups first, every time.
 - Only empty notes, 0-byte files, empty "Untitled" files and empty folders can be removed, and only
   when nothing links to them. Anything with content is never touched.
-- Binning follows Obsidian's own trash setting: the system bin, or the vault's `.trash` folder.
+- Binning follows the vault's own trash setting: the system bin, or its `.trash` folder.
 - Every bin run zips the files it bins first; undo puts them back.
 
 ## Files
