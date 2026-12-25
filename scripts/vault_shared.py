@@ -31,8 +31,8 @@ def git(folder, *a, timeout=600, text=True):
 
 def git_unsafe(folder):
     """What in folder's own history can start a program, sorted: names in its .git/config that aren't on GIT_OK, and each
-    repository its history links to, anywhere in the whole repository (:/, recheck 3). [] means safe; None means git couldn't read
-    it, which counts as unsafe too. Neither read runs anything of the folder's (probe99s5, probe99s7 2c3, probe99s8 a)."""
+    repository its history links to, anywhere in the whole repository (:/). [] means safe; None means git couldn't read
+    it, which counts as unsafe too. Neither read runs anything of the folder's."""
     def read(*a):
         try:
             r = git(folder, *a, timeout=20)
